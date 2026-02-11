@@ -1,0 +1,5 @@
+{
+  "name": "NexusAI - Client Intelligence System",
+  "description": "A modular, centralized AI assistant for client management integrating CRM, Knowledge Base, and Email contexts with persistent memory.",
+  "requestFramePermissions": []
+}
