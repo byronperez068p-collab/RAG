@@ -27,11 +27,10 @@ const Sidebar = ({ activeTab, setActiveTab }: { activeTab: string, setActiveTab:
           <button
             key={item.id}
             onClick={() => setActiveTab(item.id)}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-              activeTab === item.id
-                ? 'bg-indigo-600 text-white'
-                : 'text-slate-300 hover:bg-slate-800'
-            }`}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${activeTab === item.id
+              ? 'bg-indigo-600 text-white'
+              : 'text-slate-300 hover:bg-slate-800'
+              }`}
           >
             <span className="text-xl">{item.icon}</span>
             <span className="font-medium text-sm">{item.label}</span>
@@ -46,14 +45,16 @@ const Sidebar = ({ activeTab, setActiveTab }: { activeTab: string, setActiveTab:
             <div key={idx} className="flex items-center justify-between text-xs">
               <span className="text-slate-300">{int.name}</span>
               <div className="flex items-center gap-1.5">
-                <span className={`w-2 h-2 rounded-full ${int.color}`}></span>
-                <span className="text-slate-500">{int.status}</span>
+                <span className={`text-[10px] ${int.name === 'NotebookLM' ? 'text-emerald-400' : 'text-slate-500'}`}>
+                  {int.name === 'NotebookLM' ? 'Active (Bridge)' : int.status}
+                </span>
+                <span className={`w-1.5 h-1.5 rounded-full ${int.name === 'NotebookLM' ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : int.color}`}></span>
               </div>
             </div>
           ))}
         </div>
         <div className="mt-4 p-2 bg-slate-900/50 rounded text-[10px] text-slate-400">
-            Note: NotebookLM has no public API. Using Gemini File API as alternative.
+          Note: NotebookLM has no public API. Using Gemini File API as alternative.
         </div>
       </div>
     </div>

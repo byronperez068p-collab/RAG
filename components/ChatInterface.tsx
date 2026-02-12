@@ -35,8 +35,10 @@ const ChatInterface = () => {
     setLoading(true);
 
     try {
-      // Prepare history for API (mapping our internal type to API expected format)
-      const historyForApi = messages.map(m => ({
+      // Filter out the initial welcome message if it's the first and from model
+      const actualHistory = messages.filter((m, i) => !(i === 0 && m.role === MessageRole.MODEL));
+
+      const historyForApi = actualHistory.map(m => ({
         role: m.role === MessageRole.USER ? 'user' : 'model',
         parts: [{ text: m.text }]
       }));
@@ -53,12 +55,12 @@ const ChatInterface = () => {
       };
 
       setMessages(prev => [...prev, aiMsg]);
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      console.error("AI Error:", error);
       const errorMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         role: MessageRole.MODEL,
-        text: "I encountered an error connecting to the intelligence layer. Please check your API key.",
+        text: `Error: ${error.message || "I encountered an error connecting to the intelligence layer."}`,
         timestamp: Date.now()
       };
       setMessages(prev => [...prev, errorMsg]);
@@ -83,18 +85,17 @@ const ChatInterface = () => {
             key={msg.id}
             className={`flex ${msg.role === MessageRole.USER ? 'justify-end' : 'justify-start'}`}
           >
-            <div className={`max-w-2xl rounded-2xl p-4 shadow-sm ${
-              msg.role === MessageRole.USER 
-                ? 'bg-indigo-600 text-white rounded-br-none' 
-                : 'bg-white border border-gray-200 text-gray-800 rounded-bl-none'
-            }`}>
-               {/* Tool Usage Indicator */}
-               {msg.role === MessageRole.MODEL && msg.toolCall && (
+            <div className={`max-w-2xl rounded-2xl p-4 shadow-sm ${msg.role === MessageRole.USER
+              ? 'bg-indigo-600 text-white rounded-br-none'
+              : 'bg-white border border-gray-200 text-gray-800 rounded-bl-none'
+              }`}>
+              {/* Tool Usage Indicator */}
+              {msg.role === MessageRole.MODEL && msg.toolCall && (
                 <div className="mb-2 flex items-center gap-1.5 text-xs text-indigo-500 font-mono bg-indigo-50 px-2 py-1 rounded w-fit">
                   <span>⚡</span> Used tools: {msg.toolCall}
                 </div>
               )}
-              
+
               <div className="whitespace-pre-wrap leading-relaxed text-sm md:text-base">
                 {msg.text}
               </div>
@@ -102,13 +103,13 @@ const ChatInterface = () => {
           </div>
         ))}
         {loading && (
-           <div className="flex justify-start">
-             <div className="bg-white border border-gray-200 rounded-2xl rounded-bl-none p-4 shadow-sm flex items-center gap-2">
-               <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-               <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-               <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
-             </div>
-           </div>
+          <div className="flex justify-start">
+            <div className="bg-white border border-gray-200 rounded-2xl rounded-bl-none p-4 shadow-sm flex items-center gap-2">
+              <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+              <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+              <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+            </div>
+          </div>
         )}
         <div ref={messagesEndRef} />
       </div>

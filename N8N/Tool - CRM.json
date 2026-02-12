@@ -1,0 +1,78 @@
+{
+  "name": "Tool - CRM",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "list",
+        "objectName": "crm_Cliente",
+        "listOptions": {
+          "filter": "=Clientes_Datos.Cliente like '%{{ $json.cliente }}%'",
+          "pageSize": 1
+        }
+      },
+      "type": "n8n-nodes-flexygo.flexygo",
+      "typeVersion": 1,
+      "position": [
+        304,
+        112
+      ],
+      "id": "fdaf58e0-d09a-42d8-ab59-3869f04ab303",
+      "name": "Get list data",
+      "credentials": {
+        "flexgygoApi": {
+          "id": "WBJACe6pP4026nEp",
+          "name": "RUBEN: CRM CEESI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "cliente"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        112
+      ],
+      "id": "67f482f4-e912-4993-83fc-b010a4082b30",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get list data": {
+      "main": [
+        []
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get list data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "cb7aa5f4-3a33-4ba2-8cc8-373642d2d897",
+  "meta": {
+    "instanceId": "6c4cfd168db959825a4aa26bd440093c4f0865a9c59865ad34f2b3a33542f936"
+  },
+  "id": "wO5uQHhKD5FLUdeK",
+  "tags": []
+}

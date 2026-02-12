@@ -1,0 +1,103 @@
+{
+  "name": "TOOL EMAIL",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "email_cliente"
+            }
+          ]
+        }
+      },
+      "id": "c055762a-8fe7-4141-a639-df2372f30060",
+      "typeVersion": 1.1,
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        272,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 5,
+        "filtersUI": {
+          "values": {
+            "filters": {
+              "custom": "=contains(from/emailAddress/address, '{{ $json.email_cliente }}')"
+            }
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        480,
+        352
+      ],
+      "id": "b5cd1df0-52b3-4104-8126-d45c099fdc04",
+      "name": "Get many messages",
+      "webhookId": "a14725db-5548-42ed-99e3-64109dd39183",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "jnMrAMbyYhc4UpxK",
+          "name": "Microsoft Outlook account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtenemos los correos que recuperó Outlook\nconst correos = items.map(item => item.json);\n\nif (correos.length === 0) {\n  return { json: { output: \"No se encontraron correos recientes para este cliente.\" } };\n}\n\n// Creamos un resumen de texto legible para el Agente AI\nlet resumenTexto = \"📩 ÚLTIMOS CORREOS ENCONTRADOS:\\n\\n\";\n\ncorreos.forEach((correo, index) => {\n  // Limpiamos el cuerpo para quitar saltos de línea raros\n  const cuerpo = (correo.bodyPreview || \"Sin contenido\").replace(/\\n+/g, \" \").substring(0, 300); // Limitamos a 300 letras por mail\n  \n  // Obtenemos quien lo envía (a veces es un objeto, a veces texto)\n  const remitente = correo.from?.emailAddress?.address || \"Desconocido\";\n\n  resumenTexto += `[${index + 1}] FECHA: ${correo.receivedDateTime}\\n`;\n  resumenTexto += `    DE: ${remitente}\\n`;\n  resumenTexto += `    ASUNTO: ${correo.subject}\\n`;\n  resumenTexto += `    RESUMEN: \"${cuerpo}...\"\\n`;\n  resumenTexto += `------------------------------------------------\\n`;\n});\n\n// Devolvemos el texto listo para el Agente Principal\nreturn {\n  json: {\n    output: resumenTexto\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        688,
+        352
+      ],
+      "id": "3f5fbd08-3967-438c-a4cd-b652ada5caf7",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "4b5c2422-2fbc-4e59-abb9-90d512606662",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6c4cfd168db959825a4aa26bd440093c4f0865a9c59865ad34f2b3a33542f936"
+  },
+  "id": "CttWYxozTrSEXWJY",
+  "tags": []
+}

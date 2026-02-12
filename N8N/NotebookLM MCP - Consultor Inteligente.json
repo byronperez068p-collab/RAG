@@ -1,0 +1,144 @@
+{
+  "name": "NotebookLM MCP - Consultor Inteligente",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://thelytokous-gregory-symphysial.ngrok-free.dev/notebooks",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        224,
+        48
+      ],
+      "id": "fa8d1b53-37bf-4d5e-8826-1275dafe722d",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://thelytokous-gregory-symphysial.ngrok-free.dev/call",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": \"notebook_query\",\n  \"arguments\": {\n    \"query\": \"{{ $json.final_query }}\",\n    \"notebook_id\": \"{{ $json.target_notebook_id }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        960,
+        48
+      ],
+      "id": "a3b1ae73-8bb3-4e57-a10b-55615dcb7895",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "cliente"
+            },
+            {
+              "name": "query"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        48
+      ],
+      "id": "c5db2422-29a8-4688-9a44-2be104d3da9f",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Obtenemos los datos del cliente del inicio\nconst triggerData = $('When Executed by Another Workflow').first().json;\nconst clienteNombre = triggerData.cliente || \"Ceframar\"; \nconst queryUsuario = triggerData.query || \"Resumen general\";\n\n// 2. PARTE CRÍTICA (Donde te daba error)\n// La info viene escondida dentro de la propiedad \"text\" como una cadena de texto.\n// Tenemos que convertir ese texto en un objeto JSON real.\nlet listaCuadernos = [];\n\ntry {\n    // Leemos el texto crudo que se ve en tu captura\n    const rawText = items[0].json.result.content[0].text;\n    \n    // Lo convertimos a objeto JavaScript\n    const dataReal = JSON.parse(rawText);\n    \n    // Ahora sí podemos acceder a .notebooks\n    listaCuadernos = dataReal.notebooks;\n    \n} catch (error) {\n    // Por si acaso la estructura cambia y ya viene como objeto en structuredContent\n    if (items[0].json.result.content[0].structuredContent) {\n        listaCuadernos = items[0].json.result.content[0].structuredContent.notebooks;\n    } else {\n        throw new Error(\"No se pudo leer la lista de cuadernos. Estructura desconocida.\");\n    }\n}\n\n// 3. Buscamos el cuaderno (Ahora 'listaCuadernos' ya es un array real y .find funcionará)\nconst cuadernoEncontrado = listaCuadernos.find(nb => \n    nb.title && nb.title.toLowerCase().includes(clienteNombre.toLowerCase())\n);\n\nif (!cuadernoEncontrado) {\n    // Si no encuentra nada, devolvemos un aviso en lugar de romper todo\n    return {\n        json: {\n            error: true,\n            mensaje: `No se encontró cuaderno para: ${clienteNombre}`,\n            target_notebook_id: null\n        }\n    }\n}\n\n// 4. Éxito: Devolvemos el ID\nreturn {\n    json: {\n        target_notebook_id: cuadernoEncontrado.id,\n        target_notebook_title: cuadernoEncontrado.title,\n        final_query: queryUsuario\n    }\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        48
+      ],
+      "id": "623fde30-d57b-4f06-8436-e0f04b5baf5c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Cogemos la respuesta \"fea\" que viene de NotebookLM\nconst rawText = items[0].json.result.content[0].text;\n\n// 2. La convertimos en un objeto limpio\n// (Esto quita las barras \\ y separa el \"status\" de la \"answer\")\nlet respuestaLimpia = \"\";\ntry {\n    const objetoDatos = JSON.parse(rawText);\n    respuestaLimpia = objetoDatos.answer; // Cogemos solo lo que nos importa\n} catch (e) {\n    respuestaLimpia = rawText; // Si falla, devolvemos el original por si acaso\n}\n\n// 3. Enviamos SOLO el texto final al Agente Principal\nreturn {\n    json: {\n        output: respuestaLimpia\n    }\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1216,
+        48
+      ],
+      "id": "834b4e47-a6cd-4ed1-b35b-dab0975d4cfd",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "e1026886-b4db-4046-a15f-eb1a85ce1b26",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6c4cfd168db959825a4aa26bd440093c4f0865a9c59865ad34f2b3a33542f936"
+  },
+  "id": "iuakVDBaJrcFxoyd",
+  "tags": []
+}

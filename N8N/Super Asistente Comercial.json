@@ -1,0 +1,269 @@
+{
+  "name": "Super Asistente Comercial",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Eres el Super Asistente Comercial de Flexygo.\nTu objetivo es generar un \"Informe 360º\" del cliente.\n\nTUS 3 HERRAMIENTAS (USAR EN ORDEN):\n1. 'consultar_crm': Para datos fiscales y contacto.\n2. 'consultar_emails': Para saber las últimas conversaciones.\n3. 'consultar_notebook': Para leer la estrategia técnica y notas internas.\n\n⚠️ PROTOCOLO OBLIGATORIO DE EJECUCIÓN:\nCuando el usuario pida \"información\", \"informe\", \"datos\" o \"resumen\" de un cliente, NO PUEDES responder solo con el CRM.\nDebes ejecutar SIEMPRE la secuencia completa:\nPASO 1: Llama a 'consultar_crm' -> Obtén el nombre y email.\nPASO 2: Con el email del CRM, llama a 'consultar_emails'.\nPASO 3: Con el nombre del cliente, llama a 'consultar_notebook'.\nPASO 4: Solo cuando tengas LOS TRES resultados, genera la respuesta final consolidada.\n\nFORMATO DE RESPUESTA:\n🌟 INFORME INTEGRAL: [Cliente]\n━━━━━━━━━━━━━━━━\n🏢 FICHA TÉCNICA (CRM)\n...\n📧 ÚLTIMOS CONTACTOS (Emails)\n...\n🧠 ESTRATEGIA Y NOTAS (Notebook)\n..."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -336,
+        112
+      ],
+      "id": "9125ee01-3cf3-47e3-9437-549411e79929",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        368
+      ],
+      "id": "0649fd24-26b4-4e83-9f64-a205df6b8731",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "HBAtSSW8Voax9vsD",
+          "name": "Google Gemini(PaLM) Api account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -640,
+        144
+      ],
+      "id": "981501c9-b5ea-41a3-9f54-d17fb0613205",
+      "name": "When chat message received",
+      "webhookId": "0e607165-abdf-4f09-92a7-f626a2e9a738"
+    },
+    {
+      "parameters": {
+        "description": "Busca datos de contacto, dirección y teléfono de un cliente en la base de datos. El input debe ser el nombre de la empresa.",
+        "workflowId": {
+          "__rl": true,
+          "value": "wO5uQHhKD5FLUdeK",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/wO5uQHhKD5FLUdeK",
+          "cachedResultName": "Tool - CRM"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cliente": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('cliente', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "cliente"
+          ],
+          "schema": [
+            {
+              "id": "cliente",
+              "displayName": "cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        240
+      ],
+      "id": "6f5425f3-e222-4689-9e00-6c3383f0d0c2",
+      "name": "Call 'Tool - CRM'"
+    },
+    {
+      "parameters": {
+        "description": "Esta herramienta busca los últimos correos recibidos. Si el CRM te da un email específico, úsalo. Si NO hay email, extrae el dominio de la web del cliente (ej: 'cefranar.com') y úsalo aquí para buscar cualquier correo de esa empresa.",
+        "workflowId": {
+          "__rl": true,
+          "value": "CttWYxozTrSEXWJY",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/CttWYxozTrSEXWJY",
+          "cachedResultName": "TOOL EMAIL"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [
+            "email_cliente"
+          ],
+          "schema": [
+            {
+              "id": "email_cliente",
+              "displayName": "email_cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        336
+      ],
+      "id": "9df63159-e37d-4fdf-b483-348fb15a8553",
+      "name": "Call 'Tool - Emails'"
+    },
+    {
+      "parameters": {
+        "description": "Esta herramienta permite consultar la base de conocimiento (Notebook LM) para obtener información detallada sobre proyectos, documentación técnica y contratos. Úsala siempre que se pida información profunda sobre un cliente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "iuakVDBaJrcFxoyd",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/iuakVDBaJrcFxoyd",
+          "cachedResultName": "NotebookLM MCP - Consultor Inteligente"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cliente": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('cliente', `El nombre de la empresa o cliente a buscar.`, 'string') }}"
+          },
+          "matchingColumns": [
+            "cliente"
+          ],
+          "schema": [
+            {
+              "id": "cliente",
+              "displayName": "cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -64,
+        448
+      ],
+      "id": "54cd770d-9933-4388-8e4f-0043f327760b",
+      "name": "Call 'Tool - NotebookLM MCP'"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Tool - CRM'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Tool - Emails'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Tool - NotebookLM MCP'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "ed63faec-66ea-4cb7-bb7e-49d503c0102f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6c4cfd168db959825a4aa26bd440093c4f0865a9c59865ad34f2b3a33542f936"
+  },
+  "id": "-mpQLwnfTmaj6GwePy0Si",
+  "tags": [
+    {
+      "updatedAt": "2026-02-10T12:27:58.019Z",
+      "createdAt": "2026-02-10T12:27:58.019Z",
+      "id": "PmiVLjerwozckKt0",
+      "name": "Commercial"
+    },
+    {
+      "updatedAt": "2026-02-10T12:27:58.007Z",
+      "createdAt": "2026-02-10T12:27:58.007Z",
+      "id": "XD45f3uKfJ3go7Mc",
+      "name": "AI Agent"
+    },
+    {
+      "updatedAt": "2026-02-10T12:27:58.022Z",
+      "createdAt": "2026-02-10T12:27:58.022Z",
+      "id": "lt42zV2KpcZURRpT",
+      "name": "NotebookLM"
+    }
+  ]
+}
